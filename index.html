@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>CHALLENGE | みんなで、27個。</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+JP:wght@400;500;700;900&family=Oswald:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-black: #000000;
+      --surface-1: #0e0e0e;
+      --surface-2: #161618;
+      --brand-red: #c81418;
+      --brand-red-bright: #df181d;
+      --hayato-navy: #002248;
+      --ink: #f5f5f5;
+      --ink-muted: #8e8e93;
+    }
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      background-color: var(--bg-black);
+      color: var(--ink);
+      -webkit-tap-highlight-color: transparent;
+      letter-spacing: 0.02em;
+    }
+    .font-condensed {
+      font-family: 'Oswald', sans-serif;
+    }
+    .brand-wordmark {
+      font-family: 'Anton', 'Oswald', sans-serif;
+      color: var(--brand-red);
+      letter-spacing: 0.04em;
+      line-height: 0.9;
+      transform: scaleY(1.05);
+      display: inline-block;
+    }
+    .clean-panel {
+      background-color: var(--surface-1);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .brand-btn {
+      background-color: var(--brand-red);
+      color: #ffffff;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+    .brand-btn:hover {
+      background-color: var(--brand-red-bright);
+    }
+    .brand-btn:active {
+      transform: scale(0.985);
+    }
+    .hayato-strip {
+      background-color: #12141a;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .modal-enter {
+      animation: fadeUp 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-enter {
+      animation: toastSlide 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes toastSlide {
+      from { opacity: 0; transform: translate(-50%, 14px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: #000000; }
+    ::-webkit-scrollbar-thumb { background: #2c2c30; border-radius: 999px; }
+  </style>
+</head>
+<body class="min-h-screen pb-16 antialiased bg-black text-[#f5f5f5]">
+
+  <!-- ==================== 1. 合言葉ゲート画面 ==================== -->
+  <section id="gate-screen" class="min-h-screen flex items-center justify-center p-5 bg-black">
+    <div class="w-full max-w-sm clean-panel rounded-2xl p-7 text-center relative overflow-hidden">
+      <div class="absolute top-0 inset-x-0 h-[3px] bg-[#c81418]"></div>
+
+      <!-- CHALLENGE 統一ロゴ -->
+      <div class="inline-block text-left mt-2 mb-4 select-none">
+        <div class="text-[11px] font-black tracking-[0.18em] text-[#c81418] mb-1 pl-0.5">
+          27 ACTIONS
+        </div>
+        <div class="brand-wordmark text-[48px]">CHALLENGE</div>
+      </div>
+
+      <p class="text-sm font-bold tracking-[0.16em] text-white mb-6">
+        みんなで、27個。
+      </p>
+
+      <!-- ハヤト案内 -->
+      <div class="hayato-strip rounded-xl p-3 mb-6 text-left flex items-center gap-3">
+        <img class="hayato-img w-12 h-12 rounded-xl object-cover border border-[#c81418]/80 shrink-0 bg-[#002248]" alt="ハヤト" />
+        <p class="text-xs text-[#e5e5ea] leading-relaxed">
+          グループで共有された合言葉を入力して参加しよう！
+        </p>
+      </div>
+
+      <form id="gate-form" class="space-y-3">
+        <input id="passcode-input" type="text" required autocomplete="off"
+          placeholder="合言葉を入力"
+          class="w-full px-4 py-3.5 rounded-xl border border-white/15 bg-black focus:border-[#c81418] focus:outline-none text-center text-sm tracking-[0.16em] text-white placeholder:text-[#5c5c63] transition" />
+        <button id="gate-submit" type="submit"
+          class="w-full py-3.5 rounded-xl brand-btn font-bold text-sm tracking-[0.16em]">
+          参加する →
+        </button>
+      </form>
+      <p id="gate-error" class="text-xs text-[#ff5a5f] mt-3 hidden"></p>
+      <p class="text-[11px] text-[#66666e] mt-6">
+        ※URLと合言葉はグループの外に共有しないでください。
+      </p>
+    </div>
+  </section>
+
+  <!-- ==================== 2. メインアプリ画面 ==================== -->
+  <div id="app-screen" class="hidden max-w-md mx-auto px-3.5 pt-3">
+
+    <!-- スッキリしたトップロゴバー -->
+    <header class="flex items-center justify-between px-1.5 pt-1 pb-3">
+      <div class="flex items-baseline gap-2 select-none">
+        <span class="brand-wordmark text-[26px]">CHALLENGE</span>
+        <span class="font-condensed text-xs font-bold tracking-[0.18em] text-[#8e8e93]">27</span>
+      </div>
+      <span class="text-[11px] font-medium text-[#7a7a82]">2027年までに、27個。</span>
+    </header>
+
+    <!-- 上部タブ -->
+    <nav class="grid grid-cols-2 gap-1.5 mb-4 sticky top-2 z-30 bg-black/95 backdrop-blur-md p-1.5 rounded-2xl border border-white/12">
+      <button id="tab-mine" class="py-2.5 rounded-xl text-xs font-bold tracking-[0.08em] transition">
+        わたしの27個
+      </button>
+      <button id="tab-all" class="py-2.5 rounded-xl text-xs font-bold tracking-[0.08em] transition">
+        みんなの27個
+      </button>
+    </nav>
+
+    <!-- ▼ みんなの27個ビュー -->
+    <main id="view-all" class="clean-panel rounded-2xl p-4 sm:p-5 relative overflow-hidden">
+      <div class="absolute top-0 inset-x-0 h-[3px] bg-[#c81418]"></div>
+
+      <div class="flex items-baseline justify-between mb-3.5">
+        <h1 class="text-lg font-black text-white tracking-wide">みんなの27個</h1>
+        <span id="member-count" class="text-xs text-[#8e8e93]">0人</span>
+      </div>
+
+      <!-- ハヤトの一言（コンパクト） -->
+      <button id="hayato-all-banner" type="button"
+        class="w-full hayato-strip rounded-xl p-2.5 mb-4 text-left flex items-center gap-3 active:scale-[0.99] transition hover:border-[#c81418]/50">
+        <img class="hayato-img w-11 h-11 rounded-lg object-cover border border-[#c81418]/75 shrink-0 bg-[#002248]" alt="ハヤト" />
+        <p id="hayato-all-quote" class="flex-1 text-xs text-[#e5e5ea] leading-snug">
+          みんなの27個をチェックして、♡やコメントで応援しよう！
+        </p>
+        <span class="text-[11px] text-[#6e6e75] pr-1 shrink-0">↻</span>
+      </button>
+
+      <!-- 検索＆更新（1行に集約してスッキリ） -->
+      <div class="flex gap-2 mb-4">
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-[#6e6e75] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5" stroke-linecap="round"></path>
+          </svg>
+          <input id="search-input" type="text" placeholder="名前でさがす"
+            class="w-full pl-9 pr-3 py-2 rounded-xl border border-white/12 bg-black focus:border-[#c81418] focus:outline-none text-xs text-white placeholder:text-[#5c5c63] transition" />
+        </div>
+        <button id="refresh-btn" class="px-3.5 py-2 rounded-xl border border-white/12 bg-black text-xs font-bold text-[#e5e5ea] hover:border-[#c81418] active:scale-95 transition shrink-0">
+          更新
+        </button>
+      </div>
+
+      <!-- 2列カード一覧 -->
+      <div id="members-grid" class="grid grid-cols-2 gap-3"></div>
+      <div id="empty-state" class="hidden text-center py-12 text-xs text-[#7a7a82] leading-relaxed">
+        まだカードがありません。<br />「わたしの27個」から最初の1人目を作ろう！
+      </div>
+    </main>
+
+    <!-- ▼ わたしの27個ビュー -->
+    <main id="view-mine" class="hidden clean-panel rounded-2xl p-4 sm:p-5 relative overflow-hidden">
+      <div class="absolute top-0 inset-x-0 h-[3px] bg-[#c81418]"></div>
+
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-black text-white tracking-wide">わたしの27個</h2>
+        <button id="toggle-edit-mode" class="px-3.5 py-1.5 rounded-lg bg-[#1a090a] text-[#ff4d52] text-xs font-bold border border-[#c81418]/60 hover:bg-[#290d0f] transition">
+          中身を編集する
+        </button>
+      </div>
+
+      <!-- ハヤトの進捗コメント（コンパクト） -->
+      <div class="hayato-strip rounded-xl p-2.5 mb-4 flex items-center gap-3">
+        <img class="hayato-img w-11 h-11 rounded-lg object-cover border border-[#c81418]/75 shrink-0 bg-[#002248]" alt="ハヤト" />
+        <div class="min-w-0">
+          <span id="hayato-mine-rank" class="block font-condensed text-[10px] font-bold tracking-[0.18em] text-[#c81418]">0 / 27</span>
+          <p id="hayato-mine-quote" class="text-xs text-[#e5e5ea] leading-snug">
+            まずは27個の目標を書き出してみよう！
+          </p>
+        </div>
+      </div>
+
+      <!-- プロフィール -->
+      <div class="flex items-center gap-3 p-3 rounded-xl bg-black border border-white/10 mb-4">
+        <label class="relative cursor-pointer shrink-0">
+          <img id="my-avatar-preview" src="" alt="avatar"
+            class="w-13 h-13 w-[52px] h-[52px] rounded-full object-cover border-2 border-[#c81418] bg-[#161618]" />
+          <span class="absolute -bottom-0.5 -right-0.5 bg-[#c81418] rounded-full w-5 h-5 flex items-center justify-center text-white shadow">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" />
+              <circle cx="12" cy="13.5" r="3" />
+            </svg>
+          </span>
+          <input id="my-avatar-input" type="file" accept="image/*" class="hidden" />
+        </label>
+        <div class="flex-1 min-w-0 space-y-1.5">
+          <input id="my-name-input" type="text" maxlength="20" placeholder="ニックネームを入力"
+            class="w-full px-3 py-1.5 rounded-lg border border-white/12 bg-[#121214] text-sm font-bold text-white placeholder:text-[#5c5c63] focus:outline-none focus:border-[#c81418]" />
+          <input id="my-period-input" type="text" maxlength="30" placeholder="2026/12/1 〜 2026/12/31"
+            class="w-full px-3 py-1 rounded-lg border border-white/8 bg-[#121214] text-[11px] text-[#9e9ea6] placeholder:text-[#5c5c63] focus:outline-none focus:border-[#c81418]" />
+        </div>
+      </div>
+
+      <!-- テーマカラー＆進捗 -->
+      <div class="flex items-center justify-between mb-3 px-0.5">
+        <div class="flex items-baseline gap-1.5">
+          <span id="my-done-count" class="font-condensed text-3xl font-bold leading-none text-[#c81418]">0</span>
+          <span class="font-condensed text-sm text-[#6e6e75]">/ 27</span>
+        </div>
+        <div id="theme-picker" class="flex gap-2"></div>
+      </div>
+
+      <div class="w-full h-1.5 bg-[#1c1c1e] rounded-full overflow-hidden mb-2">
+        <div id="my-progress-bar" class="h-full rounded-full transition-all duration-300 bg-[#c81418]" style="width: 0%"></div>
+      </div>
+      <p id="my-mode-hint" class="text-[11px] text-[#7a7a82] text-right mb-3.5">タップで達成チェック</p>
+
+      <!-- チェック用 3列グリッド -->
+      <div id="my-grid-check" class="grid grid-cols-3 gap-2 mb-5"></div>
+
+      <!-- 編集用 27行フォーム -->
+      <div id="my-grid-edit" class="hidden space-y-2 mb-5 max-h-[55vh] overflow-y-auto pr-1"></div>
+
+      <!-- 保存ボタン -->
+      <button id="save-mine-btn"
+        class="w-full py-3.5 rounded-xl brand-btn font-bold text-sm tracking-[0.12em]">
+        保存してみんなに公開する
+      </button>
+      <p id="save-status" class="text-center text-xs font-medium text-[#ff4d52] mt-2.5 h-4"></p>
+    </main>
+
+    <!-- フッター -->
+    <footer class="text-center mt-7">
+      <button id="logout-btn" class="text-[11px] text-[#66666e] hover:text-[#ff4d52] underline underline-offset-4 transition">
+        別の合言葉で入り直す
+      </button>
+    </footer>
+  </div>
+
+  <!-- ==================== 3. 詳細モーダル ==================== -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4">
+    <div class="modal-enter bg-[#0e0e0e] w-full max-w-md max-h-[92vh] rounded-2xl overflow-hidden flex flex-col shadow-2xl border border-[#c81418]/50">
+      <!-- モーダル上部 -->
+      <div class="flex items-center justify-between px-5 pt-3.5 pb-3 border-b border-white/10 bg-black">
+        <span class="brand-wordmark text-lg">CHALLENGE</span>
+        <button id="modal-close" class="w-8 h-8 rounded-lg bg-[#1a1a1c] text-[#b4b4bc] text-xs font-bold flex items-center justify-center hover:text-white transition">✕</button>
+      </div>
+
+      <!-- スクロール本体 -->
+      <div class="overflow-y-auto px-5 pt-4 pb-6 flex-1">
+        <!-- プロフィール -->
+        <div class="flex items-center gap-3.5 mb-4">
+          <img id="modal-avatar" src="" alt="" class="w-13 h-13 w-[52px] h-[52px] rounded-full object-cover border-2 border-[#c81418] bg-[#161618]" />
+          <div>
+            <h3 id="modal-name" class="text-lg font-black text-white tracking-wide"></h3>
+            <p id="modal-period" class="text-xs text-[#8e8e93] mt-0.5"></p>
+          </div>
+        </div>
+
+        <!-- 達成数＆プログレスバー -->
+        <div class="mb-4">
+          <div class="flex items-baseline gap-1.5 mb-2">
+            <span id="modal-done" class="font-condensed text-3xl font-bold leading-none">0</span>
+            <span class="font-condensed text-sm text-[#6e6e75]">/ 27</span>
+            <span id="modal-rate" class="ml-auto font-condensed text-xs font-bold tracking-widest text-[#c81418]">0%</span>
+          </div>
+          <div class="w-full h-1.5 bg-[#1c1c1e] rounded-full overflow-hidden">
+            <div id="modal-progress" class="h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- 3列×9行グリッド -->
+        <div id="modal-grid" class="grid grid-cols-3 gap-2 mb-6"></div>
+
+        <!-- 応援（いいね＆コメント） -->
+        <div class="border-t border-white/10 pt-4">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold text-[#d1d1d6]">応援メッセージ</span>
+            <button id="modal-like-btn"
+              class="flex items-center gap-1.5 px-4 py-1.5 rounded-full border text-xs font-bold transition active:scale-95">
+              <span id="modal-like-heart">♡</span>
+              <span id="modal-like-count" class="font-condensed text-sm">0</span>
+            </button>
+          </div>
+
+          <div id="modal-comments-list" class="space-y-2 mb-3.5"></div>
+
+          <form id="comment-form" class="flex gap-2">
+            <input id="comment-input" type="text" maxlength="100" required placeholder="応援コメントを書く..."
+              class="flex-1 px-3.5 py-2.5 rounded-xl border border-white/15 bg-black focus:border-[#c81418] text-xs text-white placeholder:text-[#5c5c63] focus:outline-none" />
+            <button type="submit"
+              class="px-4 py-2.5 rounded-xl brand-btn text-xs font-bold tracking-wider shrink-0">
+              送信
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 4. ハヤト通知トースト ==================== -->
+  <div id="hayato-toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] w-[90%] max-w-sm">
+    <div class="toast-enter bg-[#0e0e0e] border border-[#c81418] rounded-2xl px-3.5 py-2.5 shadow-[0_14px_34px_rgba(0,0,0,0.85)] flex items-center gap-3">
+      <img class="hayato-img w-10 h-10 rounded-lg object-cover border border-white/15 shrink-0 bg-[#002248]" alt="ハヤト" />
+      <p id="hayato-toast-text" class="text-xs font-medium text-white leading-snug"></p>
+    </div>
+  </div>
+
+  <!-- ==================== JavaScript (Firebase連携) ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getFirestore, collection, doc, getDocs, setDoc, addDoc, deleteDoc, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBGiF1ddsGq1Z9DUYAexsQfU7NID2oxIkE",
+      authDomain: "goal-8f93f.firebaseapp.com",
+      projectId: "goal-8f93f",
+      storageBucket: "goal-8f93f.firebasestorage.app",
+      messagingSenderId: "504971005340",
+      appId: "1:504971005340:web:855b2a9afd1f7bbfbf8c59",
+      measurementId: "G-R8QVZ7FVN6"
+    };
+
+    // ハヤトのキャラクター画像（最適化・埋め込み済み）
+    const HAYATO_IMG_SRC = "data:image/jpeg;base64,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";
+
+    const HAYATO_ALL_QUOTES = [
+      "みんなの27個をチェックして、♡やコメントで応援しよう！",
+      "誰かの達成を見ると、自分も1つ進めたくなってくるよね！",
+      "小さな一歩の積み重ねが、2027年の大きな変化につながるよ。",
+      "迷ったらまず一番カンタンな1個からクリアしてみよう！",
+      "応援コメントは最高のパワーになるよ。気軽に送ってみてね！"
+    ];
+    let hayatoQuoteIndex = 0;
+
+    function getHayatoMineFeedback(doneCount) {
+      if (doneCount === 0) {
+        return {
+          rank: "CHALLENGE START",
+          quote: "まずは27個の目標を書き出してみよう！最初の一歩から。"
+        };
+      }
+      if (doneCount <= 8) {
+        return {
+          rank: `${doneCount} / 27 CLEAR`,
+          quote: `いいスタート！現在${doneCount}個達成。この調子で進めよう！`
+        };
+      }
+      if (doneCount <= 17) {
+        return {
+          rank: `${doneCount} / 27 CLEAR`,
+          quote: `${doneCount}個クリア！折り返しが見えてきたね、素晴らしいペース！`
+        };
+      }
+      if (doneCount <= 26) {
+        return {
+          rank: `${doneCount} / 27 CLEAR`,
+          quote: `あと${27 - doneCount}個でコンプリート！ゴールはもう目の前だよ！`
+        };
+      }
+      return {
+        rank: "27 / 27 COMPLETE",
+        quote: "27個すべて完全達成！本当にすごい、おめでとう！！"
+      };
+    }
+
+    function mountHayatoImages() {
+      document.querySelectorAll(".hayato-img").forEach(img => {
+        img.src = HAYATO_IMG_SRC;
+      });
+    }
+
+    let toastTimer = null;
+    function showHayatoToast(message) {
+      const box = document.getElementById("hayato-toast");
+      document.getElementById("hayato-toast-text").textContent = message;
+      box.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add("hidden");
+      }, 2600);
+    }
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // テーマカラー定義（同じ色味を維持・既存データ互換）
+    const THEMES = {
+      pink:   { label: "レッド",     accent: "#c81418", text: "#ff454a", soft: "rgba(200, 20, 24, 0.16)",  border: "rgba(200, 20, 24, 0.50)",  badge: "#c81418", dot: "#c81418" },
+      blue:   { label: "ブルー",     accent: "#2e82cc", text: "#5cb0ff", soft: "rgba(46, 130, 204, 0.16)", border: "rgba(46, 130, 204, 0.48)", badge: "#2e82cc", dot: "#2e82cc" },
+      amber:  { label: "ゴールド",   accent: "#d4a437", text: "#f2c963", soft: "rgba(212, 164, 55, 0.15)", border: "rgba(212, 164, 55, 0.45)", badge: "#d4a437", dot: "#d4a437" },
+      mint:   { label: "エメラルド", accent: "#2ea877", text: "#54d4a0", soft: "rgba(46, 168, 119, 0.15)", border: "rgba(46, 168, 119, 0.45)", badge: "#2ea877", dot: "#2ea877" },
+      purple: { label: "パープル",   accent: "#8f63d9", text: "#b894f5", soft: "rgba(143, 99, 217, 0.15)", border: "rgba(143, 99, 217, 0.45)", badge: "#8f63d9", dot: "#8f63d9" }
+    };
+
+    const DEFAULT_AVATAR = "data:image/svg+xml;utf8," + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#18181b"/><circle cx="50" cy="39" r="17" fill="#52525b"/><path d="M22 88 C22 66 78 66 78 88" fill="#52525b"/></svg>`
+    );
+
+    let currentUid = null;
+    let currentPasscode = localStorage.getItem("challenge27_passcode") || "";
+    let members = [];
+    let likes = [];
+    let comments = [];
+    let activeTab = "all";
+    let isEditMode = false;
+    let activeModalMemberId = null;
+
+    let myData = createEmptyMember();
+
+    function createEmptyMember() {
+      return {
+        name: "",
+        period: "2026/12/1 〜 2026/12/31",
+        theme: "pink",
+        avatar: DEFAULT_AVATAR,
+        actions: Array.from({ length: 27 }, () => ({ text: "", done: false }))
+      };
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    function safeAvatar(src) {
+      return typeof src === "string" && src.startsWith("data:image/") ? src : DEFAULT_AVATAR;
+    }
+
+    // ---------- 起動処理 ----------
+    async function boot() {
+      mountHayatoImages();
+      renderThemePicker();
+      if (currentPasscode) {
+        await tryEnterGroup(currentPasscode, true);
+      }
+    }
+
+    async function ensureAuth() {
+      if (currentUid) return currentUid;
+      const cred = await signInAnonymously(auth);
+      currentUid = cred.user.uid;
+      return currentUid;
+    }
+
+    async function tryEnterGroup(passcode, silent = false) {
+      const errEl = document.getElementById("gate-error");
+      const btn = document.getElementById("gate-submit");
+      errEl.classList.add("hidden");
+      btn.disabled = true;
+      btn.textContent = "確認中...";
+
+      try {
+        await ensureAuth();
+        await loadAllData(passcode);
+        currentPasscode = passcode;
+        localStorage.setItem("challenge27_passcode", passcode);
+        document.getElementById("gate-screen").classList.add("hidden");
+        document.getElementById("app-screen").classList.remove("hidden");
+        switchTab("all");
+        if (!silent) {
+          showHayatoToast("ようこそ！CHALLENGEスタート！");
+        }
+      } catch (e) {
+        console.error(e);
+        localStorage.removeItem("challenge27_passcode");
+        if (!silent) {
+          errEl.textContent = e.code === "permission-denied"
+            ? "合言葉が一致しません。もう一度ご確認ください。"
+            : "接続エラーが発生しました。Firebase設定をご確認ください。";
+          errEl.classList.remove("hidden");
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "参加する →";
+      }
+    }
+
+    // ---------- データ読み込み ----------
+    async function loadAllData(passcode = currentPasscode) {
+      const [mSnap, lSnap, cSnap] = await Promise.all([
+        getDocs(collection(db, "groups", passcode, "members")),
+        getDocs(collection(db, "groups", passcode, "likes")),
+        getDocs(collection(db, "groups", passcode, "comments"))
+      ]);
+
+      members = mSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      members.sort((a, b) => (b.updatedAt?.seconds || 0) - (a.updatedAt?.seconds || 0));
+
+      likes = lSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      comments = cSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      comments.sort((a, b) => (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0));
+
+      const existingMine = members.find(m => m.id === currentUid);
+      if (existingMine) {
+        myData = {
+          name: existingMine.name || "",
+          period: existingMine.period || "2026/12/1 〜 2026/12/31",
+          theme: THEMES[existingMine.theme] ? existingMine.theme : "pink",
+          avatar: safeAvatar(existingMine.avatar),
+          actions: Array.from({ length: 27 }, (_, i) => ({
+            text: existingMine.actions?.[i]?.text || "",
+            done: Boolean(existingMine.actions?.[i]?.done)
+          }))
+        };
+      }
+
+      renderMembersGrid();
+      renderMineView();
+      if (activeModalMemberId) renderModal(activeModalMemberId);
+    }
+
+    // ---------- タブ切り替え ----------
+    function switchTab(tab) {
+      activeTab = tab;
+      const tabMine = document.getElementById("tab-mine");
+      const tabAll = document.getElementById("tab-all");
+      const viewMine = document.getElementById("view-mine");
+      const viewAll = document.getElementById("view-all");
+
+      const activeClass = "py-2.5 rounded-xl text-xs font-bold tracking-[0.08em] bg-[#c81418] text-white";
+      const inactiveClass = "py-2.5 rounded-xl text-xs font-bold tracking-[0.08em] bg-transparent text-[#8e8e93] hover:text-white";
+
+      if (tab === "all") {
+        tabAll.className = activeClass;
+        tabMine.className = inactiveClass;
+        viewAll.classList.remove("hidden");
+        viewMine.classList.add("hidden");
+        renderMembersGrid();
+      } else {
+        tabMine.className = activeClass;
+        tabAll.className = inactiveClass;
+        viewMine.classList.remove("hidden");
+        viewAll.classList.add("hidden");
+        renderMineView();
+      }
+    }
+
+    // ---------- みんなの27個 描画 ----------
+    function renderMembersGrid() {
+      const q = document.getElementById("search-input").value.trim().toLowerCase();
+      const filtered = members.filter(m => (m.name || "").toLowerCase().includes(q));
+
+      document.getElementById("member-count").textContent = `${filtered.length}人`;
+      const grid = document.getElementById("members-grid");
+      const empty = document.getElementById("empty-state");
+
+      if (filtered.length === 0) {
+        grid.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+
+      grid.innerHTML = filtered.map(m => {
+        const theme = THEMES[m.theme] || THEMES.pink;
+        const actions = Array.isArray(m.actions) ? m.actions : [];
+        const doneCount = actions.filter(a => a.done).length;
+        const previewItems = actions.filter(a => a.text && a.text.trim()).slice(0, 3);
+        const likeCount = likes.filter(l => l.targetMemberId === m.id).length;
+        const commentCount = comments.filter(c => c.targetMemberId === m.id).length;
+
+        const previewHtml = previewItems.length > 0
+          ? previewItems.map(a => `
+              <li class="text-[11px] text-[#dedee3] leading-snug line-clamp-2">
+                <span class="mr-1 font-bold" style="color:${a.done ? theme.text : '#55555c'}">${a.done ? "✓" : "・"}</span>
+                ${escapeHtml(a.text)}
+              </li>`).join("")
+          : `<li class="text-[11px] text-[#66666e]">準備中…</li>`;
+
+        return `
+          <article data-member-id="${escapeHtml(m.id)}"
+            style="border-color:${theme.border};"
+            class="member-card cursor-pointer rounded-xl border bg-[#141416] p-3.5 flex flex-col justify-between relative overflow-hidden active:scale-[0.98] transition hover:bg-[#1a1a1d]">
+            <div style="background:${theme.accent};" class="absolute top-0 inset-x-0 h-[3px]"></div>
+
+            <div>
+              <div class="flex items-center gap-2 mb-2.5 pt-0.5">
+                <img src="${safeAvatar(m.avatar)}" alt=""
+                  style="border-color:${theme.border};"
+                  class="w-9 h-9 rounded-full object-cover border shrink-0 bg-black" />
+                <h3 class="font-bold text-sm text-white truncate">${escapeHtml(m.name || "ななし")}</h3>
+              </div>
+              <div class="mb-2.5 flex items-baseline gap-1">
+                <span class="font-condensed text-2xl font-bold leading-none" style="color:${theme.text}">${doneCount}</span>
+                <span class="font-condensed text-xs text-[#787880]">/ 27</span>
+              </div>
+              <ul class="space-y-1.5 mb-3">${previewHtml}</ul>
+            </div>
+
+            <div class="pt-2 border-t border-white/8 flex items-center justify-between text-[11px] text-[#8e8e93]">
+              <div class="flex items-center gap-2.5">
+                <span class="font-bold" style="color:${theme.text}">♡ ${likeCount}</span>
+                <span>💬 ${commentCount}</span>
+              </div>
+              <span class="font-bold" style="color:${theme.text}">→</span>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".member-card").forEach(el => {
+        el.addEventListener("click", () => openModal(el.dataset.memberId));
+      });
+    }
+
+    // ---------- 詳細モーダル ----------
+    function openModal(memberId) {
+      activeModalMemberId = memberId;
+      renderModal(memberId);
+      document.getElementById("detail-modal").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeModal() {
+      activeModalMemberId = null;
+      document.getElementById("detail-modal").classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    function renderModal(memberId) {
+      const m = members.find(x => x.id === memberId);
+      if (!m) return;
+      const theme = THEMES[m.theme] || THEMES.pink;
+      const actions = Array.from({ length: 27 }, (_, i) => m.actions?.[i] || { text: "", done: false });
+      const doneCount = actions.filter(a => a.done).length;
+      const pct = Math.round((doneCount / 27) * 100);
+
+      document.getElementById("modal-avatar").src = safeAvatar(m.avatar);
+      document.getElementById("modal-avatar").style.borderColor = theme.accent;
+      document.getElementById("modal-name").textContent = `${m.name || "ななし"} の27個`;
+      document.getElementById("modal-period").textContent = m.period || "";
+
+      const doneEl = document.getElementById("modal-done");
+      doneEl.textContent = doneCount;
+      doneEl.style.color = theme.text;
+      const rateEl = document.getElementById("modal-rate");
+      rateEl.textContent = `${pct}%`;
+      rateEl.style.color = theme.text;
+
+      const prog = document.getElementById("modal-progress");
+      prog.style.width = `${pct}%`;
+      prog.style.backgroundColor = theme.accent;
+
+      document.getElementById("modal-grid").innerHTML = actions.map((a, idx) => {
+        const num = String(idx + 1).padStart(2, "0");
+        const boxStyle = a.done
+          ? `background:${theme.soft}; border-color:${theme.badge};`
+          : `background:#161618; border-color:rgba(255,255,255,0.08);`;
+        const circleStyle = a.done
+          ? `border-color:${theme.accent}; color:#ffffff; background:${theme.accent};`
+          : `border-color:#3a3a40; color:#8e8e93; background:#0b0b0c;`;
+
+        return `
+          <div style="${boxStyle}" class="rounded-lg border p-2.5 min-h-[84px] flex flex-col">
+            <div class="flex items-center justify-between mb-1.5">
+              <span style="${circleStyle}"
+                class="font-condensed w-6 h-6 rounded-full border flex items-center justify-center text-[11px] font-bold">
+                ${num}
+              </span>
+              ${a.done ? `<span style="color:${theme.text}" class="text-xs font-black">✓</span>` : ""}
+            </div>
+            <p class="text-[11px] leading-snug break-words ${a.text ? 'text-[#f2f2f5]' : 'text-[#4c4c52]'}">
+              ${escapeHtml(a.text || "未設定")}
+            </p>
+          </div>
+        `;
+      }).join("");
+
+      const targetLikes = likes.filter(l => l.targetMemberId === memberId);
+      const myLike = targetLikes.find(l => l.userId === currentUid);
+      const likeBtn = document.getElementById("modal-like-btn");
+      document.getElementById("modal-like-count").textContent = targetLikes.length;
+      document.getElementById("modal-like-heart").textContent = myLike ? "♥" : "♡";
+      likeBtn.style.borderColor = theme.border;
+      likeBtn.style.backgroundColor = myLike ? theme.soft : "#161618";
+      likeBtn.style.color = theme.text;
+
+      const targetComments = comments.filter(c => c.targetMemberId === memberId);
+      const listEl = document.getElementById("modal-comments-list");
+      listEl.innerHTML = targetComments.length === 0
+        ? `<p class="text-xs text-[#6e6e75]">最初の応援コメントを送ろう！</p>`
+        : targetComments.map(c => `
+            <div class="bg-[#161618] border border-white/8 rounded-xl px-3.5 py-2.5 text-xs">
+              <span class="font-bold text-[#ff4d52] mr-2">${escapeHtml(c.authorName || "メンバー")}</span>
+              <span class="text-[#ededf0] break-words">${escapeHtml(c.text)}</span>
+            </div>
+          `).join("");
+    }
+
+    // ---------- わたしの27個 描画 ----------
+    function renderThemePicker() {
+      const container = document.getElementById("theme-picker");
+      container.innerHTML = Object.entries(THEMES).map(([key, t]) => `
+        <button type="button" data-theme="${key}" title="${t.label}"
+          style="background:${t.dot};"
+          class="theme-btn w-5 h-5 rounded-full border border-white/40 transition transform"></button>
+      `).join("");
+      container.querySelectorAll(".theme-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          myData.theme = btn.dataset.theme;
+          renderMineView();
+        });
+      });
+    }
+
+    function renderMineView() {
+      const theme = THEMES[myData.theme] || THEMES.pink;
+      document.getElementById("my-avatar-preview").src = safeAvatar(myData.avatar);
+      document.getElementById("my-avatar-preview").style.borderColor = theme.accent;
+      document.getElementById("my-name-input").value = myData.name;
+      document.getElementById("my-period-input").value = myData.period;
+
+      document.querySelectorAll(".theme-btn").forEach(btn => {
+        btn.style.outline = btn.dataset.theme === myData.theme ? `2px solid ${theme.text}` : "none";
+        btn.style.outlineOffset = "2px";
+      });
+
+      const doneCount = myData.actions.filter(a => a.done).length;
+      const countEl = document.getElementById("my-done-count");
+      countEl.textContent = doneCount;
+      countEl.style.color = theme.text;
+
+      const bar = document.getElementById("my-progress-bar");
+      bar.style.width = `${Math.round((doneCount / 27) * 100)}%`;
+      bar.style.backgroundColor = theme.accent;
+
+      const fb = getHayatoMineFeedback(doneCount);
+      document.getElementById("hayato-mine-rank").textContent = fb.rank;
+      document.getElementById("hayato-mine-quote").textContent = fb.quote;
+
+      const toggleBtn = document.getElementById("toggle-edit-mode");
+      const checkGrid = document.getElementById("my-grid-check");
+      const editGrid = document.getElementById("my-grid-edit");
+      const hint = document.getElementById("my-mode-hint");
+
+      if (isEditMode) {
+        toggleBtn.textContent = "チェック画面へ";
+        hint.textContent = "27個を入力したら下で保存";
+        checkGrid.classList.add("hidden");
+        editGrid.classList.remove("hidden");
+
+        editGrid.innerHTML = myData.actions.map((a, idx) => `
+          <div class="flex items-center gap-2.5">
+            <span class="font-condensed w-6 text-xs font-bold text-[#c81418] text-center">${String(idx + 1).padStart(2, "0")}</span>
+            <input type="text" data-idx="${idx}" maxlength="40" value="${escapeHtml(a.text)}"
+              placeholder="アクション ${idx + 1}"
+              class="action-text-input flex-1 px-3 py-2 rounded-lg border border-white/15 bg-black focus:border-[#c81418] text-xs text-white placeholder:text-[#55555c] focus:outline-none" />
+          </div>
+        `).join("");
+
+        editGrid.querySelectorAll(".action-text-input").forEach(input => {
+          input.addEventListener("input", e => {
+            myData.actions[Number(e.target.dataset.idx)].text = e.target.value;
+          });
+        });
+      } else {
+        toggleBtn.textContent = "中身を編集する";
+        hint.textContent = "タップで達成チェック";
+        editGrid.classList.add("hidden");
+        checkGrid.classList.remove("hidden");
+
+        checkGrid.innerHTML = myData.actions.map((a, idx) => {
+          const num = String(idx + 1).padStart(2, "0");
+          const boxStyle = a.done
+            ? `background:${theme.soft}; border-color:${theme.badge};`
+            : `background:#161618; border-color:rgba(255,255,255,0.08);`;
+          const circleStyle = a.done
+            ? `border-color:${theme.accent}; color:#ffffff; background:${theme.accent};`
+            : `border-color:#3a3a40; color:#8e8e93; background:#0b0b0c;`;
+
+          return `
+            <button type="button" data-idx="${idx}" style="${boxStyle}"
+              class="check-card text-left rounded-lg border p-2.5 min-h-[84px] flex flex-col active:scale-95 transition">
+              <div class="flex items-center justify-between w-full mb-1.5">
+                <span style="${circleStyle}"
+                  class="font-condensed w-6 h-6 rounded-full border flex items-center justify-center text-[11px] font-bold">
+                  ${num}
+                </span>
+                ${a.done ? `<span style="color:${theme.text}" class="text-xs font-black">✓</span>` : ""}
+              </div>
+              <p class="text-[11px] leading-snug break-words ${a.text ? 'text-[#f2f2f5]' : 'text-[#4c4c52]'}">
+                ${escapeHtml(a.text || "編集から入力")}
+              </p>
+            </button>
+          `;
+        }).join("");
+
+        checkGrid.querySelectorAll(".check-card").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.dataset.idx);
+            const nextDone = !myData.actions[idx].done;
+            myData.actions[idx].done = nextDone;
+            renderMineView();
+            if (nextDone) {
+              const total = myData.actions.filter(x => x.done).length;
+              if (total === 27) {
+                showHayatoToast("27個コンプリート！下のボタンでみんなに共有しよう！");
+              } else {
+                showHayatoToast(`No.${String(idx + 1).padStart(2, "0")} 達成！（現在 ${total}/27）`);
+              }
+            }
+          });
+        });
+      }
+    }
+
+    // 画像リサイズ（160x160 JPEGへ自動圧縮）
+    function compressAvatar(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const size = 160;
+            const canvas = document.createElement("canvas");
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#000000";
+            ctx.fillRect(0, 0, size, size);
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            resolve(canvas.toDataURL("image/jpeg", 0.72));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // ---------- イベント登録 ----------
+    document.getElementById("gate-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const val = document.getElementById("passcode-input").value.trim();
+      if (val) tryEnterGroup(val);
+    });
+
+    document.getElementById("hayato-all-banner").addEventListener("click", () => {
+      hayatoQuoteIndex = (hayatoQuoteIndex + 1) % HAYATO_ALL_QUOTES.length;
+      document.getElementById("hayato-all-quote").textContent = HAYATO_ALL_QUOTES[hayatoQuoteIndex];
+    });
+
+    document.getElementById("tab-all").addEventListener("click", () => switchTab("all"));
+    document.getElementById("tab-mine").addEventListener("click", () => switchTab("mine"));
+    document.getElementById("search-input").addEventListener("input", renderMembersGrid);
+    document.getElementById("refresh-btn").addEventListener("click", async () => {
+      await loadAllData();
+      showHayatoToast("最新データに更新したよ！");
+    });
+
+    document.getElementById("toggle-edit-mode").addEventListener("click", () => {
+      isEditMode = !isEditMode;
+      renderMineView();
+    });
+
+    document.getElementById("my-name-input").addEventListener("input", e => { myData.name = e.target.value; });
+    document.getElementById("my-period-input").addEventListener("input", e => { myData.period = e.target.value; });
+
+    document.getElementById("my-avatar-input").addEventListener("change", async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        myData.avatar = await compressAvatar(file);
+        document.getElementById("my-avatar-preview").src = myData.avatar;
+      } catch {
+        alert("画像の読み込みに失敗しました。JPGまたはPNG画像をお試しください。");
+      }
+    });
+
+    document.getElementById("save-mine-btn").addEventListener("click", async () => {
+      if (!myData.name.trim()) {
+        alert("ニックネームを入力してください。");
+        return;
+      }
+      const btn = document.getElementById("save-mine-btn");
+      const status = document.getElementById("save-status");
+      btn.disabled = true;
+      btn.textContent = "保存中...";
+      try {
+        await setDoc(doc(db, "groups", currentPasscode, "members", currentUid), {
+          name: myData.name.trim(),
+          period: myData.period.trim(),
+          theme: myData.theme,
+          avatar: myData.avatar,
+          actions: myData.actions,
+          updatedAt: serverTimestamp()
+        });
+        isEditMode = false;
+        await loadAllData();
+        status.textContent = "保存しました！「みんなの27個」に反映されています。";
+        showHayatoToast("保存完了！みんなにも共有されたよ！");
+        setTimeout(() => { status.textContent = ""; }, 3000);
+      } catch (e) {
+        console.error(e);
+        alert("保存に失敗しました。通信環境をご確認ください。");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "保存してみんなに公開する";
+      }
+    });
+
+    // いいね切替
+    document.getElementById("modal-like-btn").addEventListener("click", async () => {
+      if (!activeModalMemberId) return;
+      const likeDocId = `${activeModalMemberId}_${currentUid}`;
+      const existing = likes.find(l => l.id === likeDocId);
+      const ref = doc(db, "groups", currentPasscode, "likes", likeDocId);
+
+      if (existing) {
+        await deleteDoc(ref);
+      } else {
+        await setDoc(ref, {
+          targetMemberId: activeModalMemberId,
+          userId: currentUid,
+          createdAt: serverTimestamp()
+        });
+        showHayatoToast("ナイス応援♡");
+      }
+      await loadAllData();
+    });
+
+    // コメント送信
+    document.getElementById("comment-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      if (!activeModalMemberId) return;
+      const input = document.getElementById("comment-input");
+      const text = input.value.trim();
+      if (!text) return;
+
+      input.value = "";
+      await addDoc(collection(db, "groups", currentPasscode, "comments"), {
+        targetMemberId: activeModalMemberId,
+        authorUid: currentUid,
+        authorName: myData.name.trim() || "メンバー",
+        text,
+        createdAt: serverTimestamp()
+      });
+      await loadAllData();
+      showHayatoToast("応援コメントを送ったよ！");
+    });
+
+    document.getElementById("modal-close").addEventListener("click", closeModal);
+    document.getElementById("detail-modal").addEventListener("click", e => {
+      if (e.target.id === "detail-modal") closeModal();
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      localStorage.removeItem("challenge27_passcode");
+      location.reload();
+    });
+
+    boot();
+  </script>
+</body>
+</html>
